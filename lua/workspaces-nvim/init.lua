@@ -71,9 +71,9 @@ function Controller:setupEvents()
 
 	for event, callback in pairs(events) do
 		vim.api.nvim_create_autocmd(event, {
-			callback = function ()
+			callback = vim.schedule_wrap(function ()
 				callback(self)
-			end
+			end)
 		})
 	end
 end
