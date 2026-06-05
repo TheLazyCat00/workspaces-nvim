@@ -38,12 +38,8 @@ end
 local function refreshWrap(ctrlFunc, uiFunc)
 	---@param ctrl Workspaces.Ctrl
 	local callback = function(ctrl)
-		if ctrlFunc ~= nil then
-			ctrlFunc(ctrl)
-		end
-		if uiFunc ~= nil then
-			uiFunc(ctrl.ui)
-		end
+		ctrlFunc(ctrl)
+		uiFunc(ctrl.ui)
 	end
 	return callback
 end
@@ -60,6 +56,17 @@ function Controller:setupEvents()
 	local events = {
 		VimLeavePre = Controller.saveWorkspace,
 		DirChangedPre = Controller.saveWorkspace,
+	}
+	for event, callback in pairs(events) do
+		vim.api.nvim_create_autocmd(event, {
+			callback = function ()
+				callback(self)
+			end
+		})
+	end
+
+
+	local scheduledEvents = {
 		DirChanged = refreshWrap(Controller.openWorkspace, ui.refresh),
 		UIEnter = refreshWrap(Controller.openWorkspace, ui.init),
 		BufEnter = execUIFunc(ui.updateCurrentFileHighlight),
@@ -68,8 +75,7 @@ function Controller:setupEvents()
 		WinClosed = execUIFunc(ui.updatePos),
 		WinNew = execUIFunc(ui.updatePos),
 	}
-
-	for event, callback in pairs(events) do
+	for event, callback in pairs(scheduledEvents) do
 		vim.api.nvim_create_autocmd(event, {
 			callback = vim.schedule_wrap(function ()
 				callback(self)
