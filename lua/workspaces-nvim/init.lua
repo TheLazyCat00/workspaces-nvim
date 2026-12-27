@@ -56,6 +56,8 @@ function Controller:setupEvents()
 	local events = {
 		VimLeavePre = Controller.saveWorkspace,
 		DirChangedPre = Controller.saveWorkspace,
+		-- `:colorscheme` clears all custom highlight groups
+		ColorScheme = execUIFunc(ui.defineHighlights),
 	}
 	for event, callback in pairs(events) do
 		vim.api.nvim_create_autocmd(event, {
