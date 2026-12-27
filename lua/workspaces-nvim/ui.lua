@@ -80,11 +80,15 @@ function UI:new(ctrl)
 	return obj
 end
 
-function UI:init()
-	self.bufId = vim.api.nvim_create_buf(false, true)
+function UI:defineHighlights()
 	for name, theme in pairs(THEMES) do
 		vim.api.nvim_set_hl(0, theme, { fg = self.ctrl.config.colors[name] })
 	end
+end
+
+function UI:init()
+	self.bufId = vim.api.nvim_create_buf(false, true)
+	self:defineHighlights()
 
 	self.winId = vim.api.nvim_open_win(self.bufId, false, {
 		relative = "editor",
